@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 PATH = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "sparkle" / "config.json"
-DEFAULTS = {"preset": "standard", "enabled": True, "breaks": True, "break_minutes": 20}
+DEFAULTS = {"preset": "standard", "enabled": True, "breaks": True, "break_minutes": 20, "custom": None}
 
 
 def load():

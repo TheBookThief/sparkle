@@ -35,6 +35,7 @@ class Panel(Gtk.Window):
         self.preset = Gtk.ComboBoxText()
         for p in curve.PRESETS:
             self.preset.append(p, p.capitalize())
+        self.preset.append("custom", "Custom")
         self.preset.connect("changed", lambda c: self._updating or app.set_preset(c.get_active_id()))
         pr = Gtk.Box(spacing=8)
         pr.pack_start(Gtk.Label(label="Schedule"), False, False, 0)
@@ -48,7 +49,11 @@ class Panel(Gtk.Window):
             btns.pack_start(b, True, True, 0)
         box.pack_start(btns, False, False, 0)
 
-        self.breaks = Gtk.CheckButton(label="Eye-break reminders (every 20 min)")
+        more = Gtk.Button(label="Settings & schedule editor…")
+        more.connect("clicked", lambda *_: app.open_settings())
+        box.pack_start(more, False, False, 0)
+
+        self.breaks = Gtk.CheckButton(label="Eye-break reminders")
         self.breaks.connect("toggled", lambda b: self._updating or app.set_breaks(b.get_active()))
         box.pack_start(self.breaks, False, False, 0)
 

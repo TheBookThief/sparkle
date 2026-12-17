@@ -22,3 +22,4 @@
 | 2026-12-17 | Single-instance lock (`$XDG_RUNTIME_DIR/sparkle.lock`, flock) | Two copies (autostart + manual run) would fight over gamma/backlight and clobber saved originals |
 | 2026-12-17 | User-verified: tray icon, menu, panel work; manual settings persist across lock/unlock | Suspend/resume still untested |
 | 2026-12-17 | `--install-launcher` writes `~/.local/share/applications/sparkle.desktop`; launching Sparkle again while running opens its panel (pid in lock file -> SNI `Activate`) | Openable from GNOME app search; no duplicate instances |
+| 2026-12-17 | Settings window with a cairo 24h curve editor (`ui/curve_editor.py`): drag points (5-min / 50 K / 1% snapping), double-click adds, right-click deletes (min 3), edit warmth or brightness curve; any edit becomes the saved "custom" schedule in `config.json` | Editing helpers (`normalize/move/insert/remove`) live in `core/curve.py` and are unit-tested; presets stay immutable |

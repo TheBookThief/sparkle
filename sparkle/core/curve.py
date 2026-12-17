@@ -51,3 +51,45 @@ def kelvin_to_rgb(k: float):
     g = 99.4708025861 * math.log(t) - 161.1195681661 if t <= 66 else 288.1221695283 * (t - 60) ** -0.0755148492
     b = 255 if t >= 66 else (0 if t <= 19 else 138.5177312231 * math.log(t - 10) - 305.0447927307)
     return c(r), c(g), c(b)
+
+
+# --- editing helpers (used by the settings curve editor; pure and unit-tested) ---------------
+MIN_K, MAX_K, MIN_SCALE = 1900, 6500, 0.05
+MIN_POINTS = 3
+
+
+def normalize(frames):
+    """Sort by hour and drop duplicate hours (presets repeat the first point to close the loop)."""
+    out = []
+    for f in sorted(frames, key=lambda f: f.hour):
+        if not out or abs(out[-1].hour - f.hour) > 1e-6:
+            out.append(Keyframe(f.hour % 24 if f.hour >= 24 else f.hour, f.kelvin, f.scale))
+    return out
+
+
+def move(frames, i, hour=None, kelvin=None, scale=None):
+    """Return a new list with point i changed; hour is clamped between its neighbours (no crossing)."""
+    f = frames[i]
+    lo = frames[i - 1].hour + 0.05 if i > 0 else 0.0
+    hi = frames[i + 1].hour - 0.05 if i < len(frames) - 1 else 23.95
+    h = f.hour if hour is None else max(lo, min(hi, hour))
+    k = f.kelvin if kelvin is None else max(MIN_K, min(MAX_K, kelvin))
+    s = f.scale if scale is None else max(MIN_SCALE, min(1.0, scale))
+    return frames[:i] + [Keyframe(h, k, s)] + frames[i + 1:]
+
+
+def insert(frames, hour):
+    k, s = evaluate(frames, hour)
+    return normalize(frames + [Keyframe(hour, k, s)])
+
+
+def remove(frames, i):
+    return frames if len(frames) <= MIN_POINTS else frames[:i] + frames[i + 1:]
+
+
+def to_json(frames):
+    return [[f.hour, f.kelvin, f.scale] for f in frames]
+
+
+def from_json(data):
+    return normalize([Keyframe(float(h), float(k), float(s)) for h, k, s in data])

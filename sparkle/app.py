@@ -15,8 +15,8 @@ from .ui.panel import Panel  # noqa: E402
 class SparkleApp:
     def __init__(self, engine):
         self.engine, self.cfg = engine, config.load()
-        engine.frames = curve.PRESETS[self.cfg["preset"]]
-        self.panel = None
+        engine.frames = self._frames_for(self.cfg["preset"])
+        self.panel = self.settings = None
         self.tray = TrayIcon(self._menu, on_activate=self.toggle_panel)
         self.breaks = BreakReminder(lambda: self.cfg["break_minutes"], lambda: self.cfg["breaks"])
         if self.cfg["enabled"]:
@@ -31,8 +31,13 @@ class SparkleApp:
         for s in (signal.SIGINT, signal.SIGTERM):
             GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, s, lambda: Gtk.main_quit() or False)
 
+    def _frames_for(self, name):
+        if name == "custom" and self.cfg.get("custom"):
+            return curve.from_json(self.cfg["custom"])
+        return curve.normalize(curve.PRESETS.get(name, curve.PRESETS["standard"]))
+
     def _menu(self):
-        items = [("Open panel…", self.toggle_panel), (None, None)]
+        items = [("Open panel…", self.toggle_panel), ("Settings & schedule editor…", self.open_settings), (None, None)]
         if self.engine.mode != "off":
             items += [("Resume automatic schedule", self.resume_auto), ("Reset to defaults", self.reset),
                       ("Turn off (system control)", lambda: self.set_enabled(False))]
@@ -44,6 +49,8 @@ class SparkleApp:
         self.engine.tick()
         if self.panel and self.panel.get_visible():
             self.panel.refresh()
+        if self.settings and self.settings.get_visible():
+            self.settings.refresh()
         return True
 
     def toggle_panel(self):
@@ -61,6 +68,8 @@ class SparkleApp:
         self.tray.refresh_menu()
         if self.panel:
             self.panel.refresh()
+        if self.settings:
+            self.settings.refresh()
 
     def set_enabled(self, on):
         self.cfg["enabled"] = on
@@ -81,11 +90,37 @@ class SparkleApp:
         self._changed()
 
     def set_preset(self, name):
+        if name == "custom" and not self.cfg.get("custom"):
+            self.cfg["custom"] = curve.to_json(self.engine.frames)   # start from what is active now
         self.cfg["preset"] = name
         config.save(self.cfg)
-        self.engine.frames = curve.PRESETS[name]
+        self.engine.frames = self._frames_for(name)
         self.engine.tick()
         self._changed()
+
+    def set_frames(self, frames):
+        """Called by the curve editor: any edit turns the schedule into the custom one."""
+        self.cfg["custom"], self.cfg["preset"] = curve.to_json(frames), "custom"
+        config.save(self.cfg)
+        self.engine.frames = list(frames)
+        self.engine.tick()
+        self._changed()
+
+    def discard_custom(self):
+        self.cfg["custom"] = None
+        self.set_preset("standard")
+
+    def open_settings(self):
+        from .ui.settings import SettingsWindow
+        if self.settings is None:
+            self.settings = SettingsWindow(self)
+        self.settings.refresh()
+        self.settings.show_all()
+        self.settings.present()
+
+    def set_break_minutes(self, minutes):
+        self.cfg["break_minutes"] = minutes
+        config.save(self.cfg)
 
     def set_breaks(self, on):
         self.cfg["breaks"] = on
