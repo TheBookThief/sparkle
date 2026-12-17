@@ -27,7 +27,9 @@ def main(argv=None):
         eng._capture(); eng._restore(); print("restored"); return 0
     if a.once:
         eng.start_auto(); print(eng.current()); return 0
-    p.print_help(); return 1
+    from .app import run
+    run(eng); return 0
 
 
-sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

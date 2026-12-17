@@ -14,3 +14,6 @@
 | 2026-12-17 | Spike OK: Mutter `SetCrtcGamma` (serial from `GetResources`) and logind `SetBrightness` work from Python with no root; gamma restores bit-exact | See `spikes/gamma_spike.py`. Still to verify: suspend/lock persistence, gsd-color interference |
 | 2026-12-17 | Curve brightness is a *scale* of the user's pre-Sparkle brightness; below a 2% backlight floor, extra dimming goes through gamma | Keeps daytime "as now"; allows darker than hardware minimum |
 | 2026-12-17 | Originals saved to `~/.local/state/sparkle/saved.json`; `python -m sparkle --reset` restores from it | Crash safety |
+| 2026-12-17 | Tray icon implemented as a hand-written StatusNotifierItem (`sparkle/sni.py`); notifications via D-Bus directly | `gir1.2-ayatanaappindicator3` and `gir1.2-notify` typelibs are not installed and we avoid sudo. Left click -> panel |
+| 2026-12-17 | Panel is a small GTK window that hides on focus loss | Wayland doesn't let apps position windows, so it can't anchor under the icon (GNOME places it itself). Revisit if annoying |
+| 2026-12-17 | Live test passed: engine dimmed/warmed the real panel, Off restored backlight, gamma and Night Light exactly; SIGTERM restores via atexit | See `spikes/live_test.py` |
