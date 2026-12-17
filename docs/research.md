@@ -17,7 +17,7 @@ Date: 2026-12-17. Based on web search of reviews/abstracts (full texts not all r
 1. Do not claim that warm colors "reduce eye strain". Frame warmth/dimming as night comfort and sleep protection.
 2. Dimming matters more than hue: aim at total (melanopic) light dose, so night curve should reduce brightness and not only shift color.
 3. Breaks/blinking give the best evidence-per-effort ratio; include them in v1.
-4. Sensible defaults: day 6500K/100% (as-is), evening ramp from ~20:00, night ~2700-3400K and strongly reduced luminance, never fully red/unusable.
+4. Defaults (superseded by the consensus section below): day 6500K/100% (as-is); evening window starts 3 h before bedtime; night warm and strongly dimmed, but never fully red/unusable.
 
 ## Consensus targets used for the default schedule (added 2026-12-17)
 Brown et al. 2022, PLoS Biology 20(3):e3001571 (expert consensus, healthy adults 18-55, regular schedules), melanopic EDI measured at the eye:
