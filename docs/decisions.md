@@ -11,3 +11,6 @@
 | 2026-12-17 | Include 20-20-20/blink reminders in v1 | Best evidence for eye strain (see research.md) |
 | 2026-12-17 | JSON config at `~/.config/sparkle/` | `tomllib` not in Python 3.10 |
 | 2026-12-17 | Track everything in git, commit per milestone | User request |
+| 2026-12-17 | Spike OK: Mutter `SetCrtcGamma` (serial from `GetResources`) and logind `SetBrightness` work from Python with no root; gamma restores bit-exact | See `spikes/gamma_spike.py`. Still to verify: suspend/lock persistence, gsd-color interference |
+| 2026-12-17 | Curve brightness is a *scale* of the user's pre-Sparkle brightness; below a 2% backlight floor, extra dimming goes through gamma | Keeps daytime "as now"; allows darker than hardware minimum |
+| 2026-12-17 | Originals saved to `~/.local/state/sparkle/saved.json`; `python -m sparkle --reset` restores from it | Crash safety |

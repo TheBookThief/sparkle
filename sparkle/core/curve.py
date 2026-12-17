@@ -1,0 +1,53 @@
+"""Pure time -> (temperature, brightness scale) schedule. No I/O."""
+from dataclasses import dataclass
+
+DAY_K = 6500
+
+
+@dataclass(frozen=True)
+class Keyframe:
+    hour: float      # 0 <= hour < 24
+    kelvin: float
+    scale: float     # brightness multiplier vs. the user's daytime brightness (1.0 = as is)
+
+
+PRESETS = {
+    "gentle": [Keyframe(7.0, 6500, 1.0), Keyframe(20.5, 6500, 1.0), Keyframe(22.0, 3800, 0.8),
+               Keyframe(23.5, 3400, 0.65), Keyframe(5.5, 3400, 0.65), Keyframe(7.0, 6500, 1.0)],
+    "standard": [Keyframe(7.0, 6500, 1.0), Keyframe(19.0, 6500, 1.0), Keyframe(21.0, 3800, 0.75),
+                 Keyframe(22.5, 2900, 0.5), Keyframe(5.5, 2900, 0.5), Keyframe(7.0, 6500, 1.0)],
+    "strong": [Keyframe(7.0, 6500, 1.0), Keyframe(18.0, 6500, 1.0), Keyframe(20.0, 3400, 0.6),
+               Keyframe(21.5, 2600, 0.35), Keyframe(6.0, 2600, 0.35), Keyframe(7.5, 6500, 1.0)],
+}
+
+
+def _smooth(t: float) -> float:
+    return t * t * (3 - 2 * t)
+
+
+def evaluate(frames, hour: float):
+    """Interpolate the cyclic keyframe list at `hour` (0-24). Returns (kelvin, scale)."""
+    hour %= 24
+    pts = sorted(((f.hour, f.kelvin, f.scale) for f in frames), key=lambda p: p[0])
+    # cyclic: previous = last point shifted -24, next = first point shifted +24
+    ext = [(pts[-1][0] - 24, pts[-1][1], pts[-1][2])] + pts + [(pts[0][0] + 24, pts[0][1], pts[0][2])]
+    for (h0, k0, s0), (h1, k1, s1) in zip(ext, ext[1:]):
+        if h0 <= hour <= h1:
+            if h1 == h0:
+                return k1, s1
+            t = _smooth((hour - h0) / (h1 - h0))
+            return k0 + (k1 - k0) * t, s0 + (s1 - s0) * t
+    return pts[0][1], pts[0][2]
+
+
+def kelvin_to_rgb(k: float):
+    """Approximate blackbody -> (r, g, b) multipliers in 0..1, normalised so 6500K ~ (1,1,1)."""
+    t = max(1000.0, min(40000.0, k)) / 100.0
+
+    def c(v):
+        return max(0.0, min(255.0, v)) / 255.0
+    r = 255 if t <= 66 else 329.698727446 * (t - 60) ** -0.1332047592
+    import math
+    g = 99.4708025861 * math.log(t) - 161.1195681661 if t <= 66 else 288.1221695283 * (t - 60) ** -0.0755148492
+    b = 255 if t >= 66 else (0 if t <= 19 else 138.5177312231 * math.log(t - 10) - 305.0447927307)
+    return c(r), c(g), c(b)
