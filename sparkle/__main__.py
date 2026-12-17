@@ -29,18 +29,25 @@ def main(argv=None):
         f.write_text("[Desktop Entry]\nType=Application\nName=Sparkle\nComment=Automatic display brightness and warmth\n"
                      f"Exec=/usr/bin/python3 -m sparkle\nPath={root}\nX-GNOME-Autostart-Delay=5\nX-GNOME-Autostart-enabled=true\n")
         print("installed", f); return 0
-    eng = build()
     if a.status:
-        print("saved originals:" , (STATE_DIR / "saved.json").exists())
+        print("saved originals:", (STATE_DIR / "saved.json").exists())
         return 0
     if a.reset:
+        eng = build()
         if not eng.state_file.exists():
             print("nothing to restore"); return 0
         eng._capture(); eng._restore(); print("restored"); return 0
     if a.once:
+        eng = build()
         eng.start_auto(); print(eng.current()); return 0
+    import fcntl, os
+    lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "sparkle.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("Sparkle is already running"); return 1
     from .app import run
-    run(eng); return 0
+    run(build()); return 0
 
 
 if __name__ == "__main__":
