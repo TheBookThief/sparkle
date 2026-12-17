@@ -32,3 +32,4 @@ class MutterGamma:
         """Scale each channel of `base_luts` by rgb[i]*dim."""
         out = {c: [[int(v * m * dim) for v in ch] for ch, m in zip(lut, rgb)] for c, lut in base_luts.items()}
         self.set_luts(out)
+        return out

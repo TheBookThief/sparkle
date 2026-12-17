@@ -6,7 +6,9 @@ class FG:
     def __init__(s): s.luts = {0: [[0, 65535]] * 3}; s.last = None
     def get_luts(s): return s.luts
     def set_luts(s, l): s.last = l
-    def apply(s, base, rgb, dim): s.last = (rgb, dim)
+    def apply(s, base, rgb, dim):
+        s.last = (rgb, dim); s.applies = getattr(s, 'applies', 0) + 1
+        return None
 
 
 class FB:
@@ -47,3 +49,14 @@ def test_deep_dim_uses_gamma_below_floor(tmp_path):
     e, g, b, n = mk(tmp_path)
     e.set_manual(6500, 0.01)       # 0.75 * 0.01 = 0.75% < 2% floor
     assert b.raw == 20 and g.last[1] < 0.5
+
+
+def test_tick_skips_redundant_writes(tmp_path):
+    e, g, b, n = mk(tmp_path)
+    e.start_auto(now=time.mktime((2026, 1, 1, 12, 0, 0, 0, 0, -1)))     # midday: neutral
+    n0 = g.applies
+    for _ in range(5):
+        e.tick(now=time.mktime((2026, 1, 1, 12, 0, 30, 0, 0, -1)))
+    assert g.applies == n0                      # nothing changed -> no gamma writes
+    e.tick(now=time.mktime((2026, 1, 1, 23, 30, 0, 0, 0, -1)))
+    assert g.applies == n0 + 1                  # big change -> exactly one write
