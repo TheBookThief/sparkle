@@ -21,3 +21,4 @@
 | 2026-12-17 | Panel no longer hides on focus loss (closes with X/Escape/tray menu) | Opening the schedule dropdown stole focus and closed the window (Gdk "unmap the parent of a popup") |
 | 2026-12-17 | Single-instance lock (`$XDG_RUNTIME_DIR/sparkle.lock`, flock) | Two copies (autostart + manual run) would fight over gamma/backlight and clobber saved originals |
 | 2026-12-17 | User-verified: tray icon, menu, panel work; manual settings persist across lock/unlock | Suspend/resume still untested |
+| 2026-12-17 | `--install-launcher` writes `~/.local/share/applications/sparkle.desktop`; launching Sparkle again while running opens its panel (pid in lock file -> SNI `Activate`) | Openable from GNOME app search; no duplicate instances |

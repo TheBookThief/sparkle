@@ -17,7 +17,7 @@ class SparkleApp:
         self.engine, self.cfg = engine, config.load()
         engine.frames = curve.PRESETS[self.cfg["preset"]]
         self.panel = None
-        self.tray = TrayIcon(self._menu)
+        self.tray = TrayIcon(self._menu, on_activate=self.toggle_panel)
         self.breaks = BreakReminder(lambda: self.cfg["break_minutes"], lambda: self.cfg["breaks"])
         if self.cfg["enabled"]:
             engine.start_auto()

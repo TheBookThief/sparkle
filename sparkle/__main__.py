@@ -16,9 +16,19 @@ def main(argv=None):
     p.add_argument("--reset", action="store_true", help="restore gamma, brightness and Night Light from saved state, then exit")
     p.add_argument("--status", action="store_true")
     p.add_argument("--once", action="store_true", help="apply the schedule once and exit (debug)")
+    p.add_argument("--install-launcher", action="store_true", help="add Sparkle to the app search/launcher")
     p.add_argument("--install-autostart", action="store_true", help="start Sparkle at login")
     p.add_argument("--uninstall-autostart", action="store_true")
     a = p.parse_args(argv)
+    if a.install_launcher:
+        from pathlib import Path
+        f = Path.home() / ".local/share/applications/sparkle.desktop"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        root = Path(__file__).resolve().parent.parent
+        f.write_text("[Desktop Entry]\nType=Application\nName=Sparkle\nComment=Automatic display brightness and warmth\n"
+                     f"Exec=/usr/bin/python3 -m sparkle\nPath={root}\nIcon=weather-clear-night\nTerminal=false\n"
+                     "Categories=Utility;Settings;\nKeywords=brightness;night;warm;eyes;flux;\n")
+        print("installed", f); return 0
     if a.install_autostart or a.uninstall_autostart:
         from pathlib import Path
         f = Path.home() / ".config/autostart/sparkle.desktop"
@@ -41,11 +51,16 @@ def main(argv=None):
         eng = build()
         eng.start_auto(); print(eng.current()); return 0
     import fcntl, os
-    lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "sparkle.lock"), "w")
+    lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "sparkle.lock"), "a+")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
-        print("Sparkle is already running"); return 1
+        import subprocess
+        lock.seek(0); pid = lock.read().strip()
+        subprocess.run(["busctl", "--user", "call", f"org.kde.StatusNotifierItem-{pid}-1", "/StatusNotifierItem",
+                        "org.kde.StatusNotifierItem", "Activate", "ii", "0", "0"], capture_output=True)
+        print("Sparkle is already running; opened its panel"); return 1
+    lock.truncate(0); lock.write(str(os.getpid())); lock.flush()
     from .app import run
     run(build()); return 0
 

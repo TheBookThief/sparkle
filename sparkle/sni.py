@@ -38,8 +38,8 @@ ITEM_PATH, MENU_PATH = "/StatusNotifierItem", "/MenuBar"
 class TrayIcon:
     """`menu_items()` returns a list of (label, callback); label None = separator. Re-read on every menu open."""
 
-    def __init__(self, menu_items, icon="weather-clear-night-symbolic", title="Sparkle"):
-        self.menu_items, self.icon, self.title = menu_items, icon, title
+    def __init__(self, menu_items, on_activate=None, icon="weather-clear-night-symbolic", title="Sparkle"):
+        self.menu_items, self.on_activate, self.icon, self.title = menu_items, on_activate, icon, title
         self.revision = 1
         self._items = []
         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
@@ -65,6 +65,8 @@ class TrayIcon:
         return vals.get(prop)
 
     def _item_call(self, conn, sender, path, iface, method, params, invocation):
+        if method in ("Activate", "SecondaryActivate") and self.on_activate:   # e.g. second launch from app search
+            GLib.idle_add(self.on_activate)
         invocation.return_value(None)
 
     def set_icon(self, name):
