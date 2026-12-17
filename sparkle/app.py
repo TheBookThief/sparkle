@@ -17,7 +17,7 @@ class SparkleApp:
         self.engine, self.cfg = engine, config.load()
         engine.frames = curve.PRESETS[self.cfg["preset"]]
         self.panel = None
-        self.tray = TrayIcon(self.toggle_panel)
+        self.tray = TrayIcon(self._menu)
         self.breaks = BreakReminder(lambda: self.cfg["break_minutes"], lambda: self.cfg["breaks"])
         if self.cfg["enabled"]:
             engine.start_auto()
@@ -30,6 +30,15 @@ class SparkleApp:
         atexit.register(engine.off)
         for s in (signal.SIGINT, signal.SIGTERM):
             GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, s, lambda: Gtk.main_quit() or False)
+
+    def _menu(self):
+        items = [("Open panel…", self.toggle_panel), (None, None)]
+        if self.engine.mode != "off":
+            items += [("Resume automatic schedule", self.resume_auto), ("Reset to defaults", self.reset),
+                      ("Turn off (system control)", lambda: self.set_enabled(False))]
+        else:
+            items += [("Turn on", lambda: self.set_enabled(True))]
+        return items + [(None, None), ("Quit Sparkle", Gtk.main_quit)]
 
     def _tick(self):
         self.engine.tick()
@@ -49,6 +58,7 @@ class SparkleApp:
 
     def _changed(self):
         self.tray.set_icon("weather-clear-night-symbolic" if self.engine.mode != "off" else "weather-clear-symbolic")
+        self.tray.refresh_menu()
         if self.panel:
             self.panel.refresh()
 

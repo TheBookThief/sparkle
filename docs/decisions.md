@@ -17,3 +17,4 @@
 | 2026-12-17 | Tray icon implemented as a hand-written StatusNotifierItem (`sparkle/sni.py`); notifications via D-Bus directly | `gir1.2-ayatanaappindicator3` and `gir1.2-notify` typelibs are not installed and we avoid sudo. Left click -> panel |
 | 2026-12-17 | Panel is a small GTK window that hides on focus loss | Wayland doesn't let apps position windows, so it can't anchor under the icon (GNOME places it itself). Revisit if annoying |
 | 2026-12-17 | Live test passed: engine dimmed/warmed the real panel, Off restored backlight, gamma and Night Light exactly; SIGTERM restores via atexit | See `spikes/live_test.py` |
+| 2026-12-17 | Tray item now exports a real `com.canonical.dbusmenu` at `/MenuBar` and registers with the path form | **Root cause of "no icon":** ubuntu-appindicators treats `Menu=/NO_DBUSMENU` as not ready and never shows the item (`appIndicator.js` `menuPath`). Left click opens the menu (Open panel, Resume, Reset, Off, Quit) |
