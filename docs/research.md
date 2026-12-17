@@ -19,7 +19,18 @@ Date: 2026-12-17. Based on web search of reviews/abstracts (full texts not all r
 3. Breaks/blinking give the best evidence-per-effort ratio; include them in v1.
 4. Sensible defaults: day 6500K/100% (as-is), evening ramp from ~20:00, night ~2700-3400K and strongly reduced luminance, never fully red/unusable.
 
+## Consensus targets used for the default schedule (added 2026-12-17)
+Brown et al. 2022, PLoS Biology 20(3):e3001571 (expert consensus, healthy adults 18-55, regular schedules), melanopic EDI measured at the eye:
+- Daytime: **>= 250 lux** (bright light after waking and through the day is itself beneficial -> never dim during the day).
+- Evening, starting **at least 3 h before bedtime**: **<= 10 lux**, with spectrum depleted in short wavelengths.
+- Sleep environment: **<= 1 lux**; night-time vision needs <= 10 lux.
+- Warm-white domestic LEDs (2700-3000 K) often have melanopic DER < 0.35, so warm colour alone can meet the target at ordinary room illuminance (~30 lux).
+- Per the paper's summary (checked only via a model-extracted page, not verbatim): a visual display with no other light can supply > 60 melanopic lux, and spectral adjustment alone gives only ~50% reduction. => to reach ~10 lux you need warm shift AND lower luminance, roughly a 0.35-0.45 brightness scale at the start of the window.
+- 2023 display study (PubMed 36854795): melatonin suppression/sleep latency is dose-dependent on melanopic irradiance with luminance and colour held constant.
+Caveats: absolute lux depends on the user's display brightness and room; the numbers above are a defensible default direction, not a measurement of this laptop. The recommendations target sleep/circadian outcomes, not eye strain.
+
 ## Sources
+- Brown et al. 2022: https://pmc.ncbi.nlm.nih.gov/articles/PMC8929548 (doi 10.1371/journal.pbio.3001571)
 - Cochrane review CD013244, blue-light filtering lenses: https://www.cochrane.org/CD013244/ ; summary https://www.unimelb.edu.au/newsroom/news/2023/august/blue-light-blocking-lenses-marketing-claims-unsupported-by-clinical-evidence,-review-finds
 - Melanopic irradiance of display light, sleep latency, melatonin: https://pubmed.ncbi.nlm.nih.gov/36854795/
 - Cajochen et al. 2022, evening light and PSG sleep (systematic review/meta-analysis): https://journals.sagepub.com/doi/10.1177/14771535221078765

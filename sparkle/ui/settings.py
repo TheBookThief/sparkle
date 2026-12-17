@@ -27,6 +27,17 @@ class SettingsWindow(Gtk.Window):
         top.pack_end(self.revert, False, False, 0)
         box.pack_start(top, False, False, 0)
 
+        sl = Gtk.Box(spacing=8)
+        self.bed = self._time_row(sl, "Bedtime", self._on_sleep)
+        self.wake = self._time_row(sl, "Wake-up", self._on_sleep)
+        box.pack_start(sl, False, False, 0)
+        why = Gtk.Label(xalign=0, wrap=True, label=(
+            "Presets follow the 2022 expert consensus on light (Brown et al.): from 3 hours before bedtime keep "
+            "the light that reaches your eyes low in short wavelengths and dim, then as dark as practical while "
+            "sleeping; full, bright light after waking and through the day. Edits to the curve make it Custom."))
+        why.get_style_context().add_class("dim-label")
+        box.pack_start(why, False, False, 0)
+
         modes = Gtk.Box(spacing=8)
         modes.pack_start(Gtk.Label(label="Edit points of:"), False, False, 0)
         w = Gtk.RadioButton.new_with_label_from_widget(None, "Warmth (orange)")
@@ -65,6 +76,21 @@ class SettingsWindow(Gtk.Window):
         self.connect("key-press-event", lambda w, e: w.hide() if e.keyval == 65307 else None)
         self.refresh()
 
+    def _time_row(self, row, label, cb):
+        row.pack_start(Gtk.Label(label=label), False, False, 0)
+        h = Gtk.SpinButton.new_with_range(0, 23, 1); h.set_wrap(True); h.set_width_chars(2)
+        m = Gtk.SpinButton.new_with_range(0, 45, 15); m.set_wrap(True); m.set_width_chars(2)
+        for x in (h, Gtk.Label(label=":"), m):
+            row.pack_start(x, False, False, 0)
+        row.pack_start(Gtk.Label(label="   "), False, False, 0)
+        for x in (h, m):
+            x.connect("value-changed", lambda *_: self._updating or cb())
+        return h, m
+
+    def _on_sleep(self):
+        t = lambda hm: hm[0].get_value() + hm[1].get_value() / 60
+        self.app.set_sleep_times(t(self.bed), t(self.wake))
+
     def _on_revert(self, _):
         d = Gtk.MessageDialog(transient_for=self, message_type=Gtk.MessageType.QUESTION,
                               buttons=Gtk.ButtonsType.OK_CANCEL, text="Replace the custom curve with a preset?")
@@ -76,6 +102,8 @@ class SettingsWindow(Gtk.Window):
     def refresh(self):
         self._updating = True
         self.preset.set_active_id(self.app.cfg["preset"])
+        for hm, v in ((self.bed, self.app.cfg["bedtime"]), (self.wake, self.app.cfg["wake"])):
+            hm[0].set_value(int(v)); hm[1].set_value(round((v % 1) * 60 / 15) * 15 % 60)
         self.revert.set_sensitive(self.app.cfg["preset"] == "custom")
         if self.editor.drag is None:
             self.editor.set_frames(self.app.engine.frames)

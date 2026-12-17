@@ -11,14 +11,33 @@ class Keyframe:
     scale: float     # brightness multiplier vs. the user's daytime brightness (1.0 = as is)
 
 
-PRESETS = {
-    "gentle": [Keyframe(7.0, 6500, 1.0), Keyframe(20.5, 6500, 1.0), Keyframe(22.0, 3800, 0.8),
-               Keyframe(23.5, 3400, 0.65), Keyframe(5.5, 3400, 0.65), Keyframe(7.0, 6500, 1.0)],
-    "standard": [Keyframe(7.0, 6500, 1.0), Keyframe(19.0, 6500, 1.0), Keyframe(21.0, 3800, 0.75),
-                 Keyframe(22.5, 2900, 0.5), Keyframe(5.5, 2900, 0.5), Keyframe(7.0, 6500, 1.0)],
-    "strong": [Keyframe(7.0, 6500, 1.0), Keyframe(18.0, 6500, 1.0), Keyframe(20.0, 3400, 0.6),
-               Keyframe(21.5, 2600, 0.35), Keyframe(6.0, 2600, 0.35), Keyframe(7.5, 6500, 1.0)],
+# Science-based presets, anchored on bedtime and wake time instead of fixed clock times.
+# Basis (docs/research.md): Brown et al. 2022 consensus -- from >=3 h before bed, melanopic EDI at the eye
+# should be <=10 lux; sleeping environment <=1 lux; daytime >=250 lux. A bright white screen alone can supply
+# >60 melanopic lux, so the pre-sleep target needs both a spectrum depleted in short wavelengths (warm
+# shift, roughly halving melanopic content) AND a lower luminance. Estimated scales below are therefore
+# ~0.35-0.45 at the start of the evening window and lower toward bedtime. The absolute lux depends on the
+# user's display and room, so these are the best default direction, not a measurement.
+# level: (kelvin, scale) at bed-3h, at bed-1h, and overnight.
+LEVELS = {
+    "gentle":   ((3800, 0.70), (3200, 0.55), (2700, 0.40)),   # softer than the consensus; for people who need more light
+    "standard": ((3000, 0.45), (2700, 0.35), (2400, 0.20)),   # consensus-aligned
+    "strong":   ((2700, 0.35), (2400, 0.25), (2000, 0.12)),   # strict: aims for the 1 lux sleep target
 }
+DEFAULT_BEDTIME, DEFAULT_WAKE = 23.0, 7.0
+EVENING_LEAD = 3.0        # hours before bedtime when the evening limit starts (Brown 2022: "at least 3 hours")
+MORNING_RAMP = 1.0        # hours after waking to return to full daytime light
+
+
+def preset_frames(name, bedtime=DEFAULT_BEDTIME, wake=DEFAULT_WAKE):
+    (k3, s3), (k1, s1), (kn, sn) = LEVELS[name]
+    h = lambda x: x % 24
+    return [Keyframe(h(wake), kn, sn), Keyframe(h(wake + MORNING_RAMP), DAY_K, 1.0),
+            Keyframe(h(bedtime - EVENING_LEAD - 1), DAY_K, 1.0), Keyframe(h(bedtime - EVENING_LEAD), k3, s3),
+            Keyframe(h(bedtime - 1), k1, s1), Keyframe(h(bedtime), kn, sn)]
+
+
+PRESETS = {n: preset_frames(n) for n in LEVELS}
 
 
 def _smooth(t: float) -> float:

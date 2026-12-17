@@ -8,7 +8,7 @@ from gi.repository import Gio, GLib
 ITEM_XML = """<node><interface name="org.kde.StatusNotifierItem">
 <property name="Category" type="s" access="read"/><property name="Id" type="s" access="read"/>
 <property name="Title" type="s" access="read"/><property name="Status" type="s" access="read"/>
-<property name="IconName" type="s" access="read"/><property name="ItemIsMenu" type="b" access="read"/>
+<property name="IconName" type="s" access="read"/><property name="IconThemePath" type="s" access="read"/><property name="ItemIsMenu" type="b" access="read"/>
 <property name="Menu" type="o" access="read"/><property name="WindowId" type="i" access="read"/>
 <method name="Activate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
 <method name="SecondaryActivate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
@@ -33,12 +33,13 @@ MENU_XML = """<node><interface name="com.canonical.dbusmenu">
 <signal name="ItemActivationRequested"><arg type="i"/><arg type="u"/></signal></interface></node>"""
 
 ITEM_PATH, MENU_PATH = "/StatusNotifierItem", "/MenuBar"
+ICON_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons")
 
 
 class TrayIcon:
     """`menu_items()` returns a list of (label, callback); label None = separator. Re-read on every menu open."""
 
-    def __init__(self, menu_items, on_activate=None, icon="weather-clear-night-symbolic", title="Sparkle"):
+    def __init__(self, menu_items, on_activate=None, icon="sparkle-on-symbolic", title="Sparkle"):
         self.menu_items, self.on_activate, self.icon, self.title = menu_items, on_activate, icon, title
         self.revision = 1
         self._items = []
@@ -60,7 +61,7 @@ class TrayIcon:
     def _item_get(self, conn, sender, path, iface, prop):
         vals = {"Category": GLib.Variant("s", "ApplicationStatus"), "Id": GLib.Variant("s", "sparkle"),
                 "Title": GLib.Variant("s", self.title), "Status": GLib.Variant("s", "Active"),
-                "IconName": GLib.Variant("s", self.icon), "ItemIsMenu": GLib.Variant("b", True),
+                "IconName": GLib.Variant("s", self._icon_path()), "IconThemePath": GLib.Variant("s", ICON_DIR), "ItemIsMenu": GLib.Variant("b", True),
                 "Menu": GLib.Variant("o", MENU_PATH), "WindowId": GLib.Variant("i", 0)}
         return vals.get(prop)
 
@@ -69,9 +70,15 @@ class TrayIcon:
             GLib.idle_add(self.on_activate)
         invocation.return_value(None)
 
+    def _icon_path(self):
+        # absolute path: the extension supports it and it avoids theme-lookup quirks for out-of-theme icons
+        return os.path.join(ICON_DIR, "hicolor/scalable/status", self.icon + ".svg")
+
     def set_icon(self, name):
         self.icon = name
         self.bus.emit_signal(None, ITEM_PATH, "org.kde.StatusNotifierItem", "NewIcon", None)
+        self.bus.emit_signal(None, ITEM_PATH, "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                             GLib.Variant("(sa{sv}as)", ("org.kde.StatusNotifierItem", {"IconName": GLib.Variant("s", self._icon_path())}, [])))
 
     # -- menu ------------------------------------------------------------
     def _refresh(self):

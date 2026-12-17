@@ -25,8 +25,12 @@ def main(argv=None):
         f = Path.home() / ".local/share/applications/sparkle.desktop"
         f.parent.mkdir(parents=True, exist_ok=True)
         root = Path(__file__).resolve().parent.parent
+        import shutil
+        icon_dir = Path.home() / ".local/share/icons/hicolor/scalable/apps"
+        icon_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy(root / "sparkle/icons/hicolor/scalable/apps/sparkle.svg", icon_dir / "sparkle.svg")
         f.write_text("[Desktop Entry]\nType=Application\nName=Sparkle\nComment=Automatic display brightness and warmth\n"
-                     f"Exec=/usr/bin/python3 -m sparkle\nPath={root}\nIcon=weather-clear-night\nTerminal=false\n"
+                     f"Exec=/usr/bin/python3 -m sparkle\nPath={root}\nIcon=sparkle\nTerminal=false\n"
                      "Categories=Utility;Settings;\nKeywords=brightness;night;warm;eyes;flux;\n")
         print("installed", f); return 0
     if a.install_autostart or a.uninstall_autostart:

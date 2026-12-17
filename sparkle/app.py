@@ -26,7 +26,16 @@ class SparkleApp:
         Gio.bus_get_sync(Gio.BusType.SYSTEM).signal_subscribe(
             "org.freedesktop.login1", "org.freedesktop.login1.Manager", "PrepareForSleep",
             "/org/freedesktop/login1", None, Gio.DBusSignalFlags.NONE,
-            lambda *a: None if a[5][0] else GLib.timeout_add_seconds(2, self._tick), None)
+            lambda *a: None if a[5][0] else self._after_resume(), None)
+        # monitor (re)configuration / hotplug also resets gamma
+        self.bus_session = Gio.bus_get_sync(Gio.BusType.SESSION)
+        self.bus_session.signal_subscribe("org.gnome.Mutter.DisplayConfig", "org.gnome.Mutter.DisplayConfig",
+                                          "MonitorsChanged", None, None, Gio.DBusSignalFlags.NONE,
+                                          lambda *a: GLib.timeout_add_seconds(1, self._once, self._tick), None)
+        if self.cfg["enabled"]:
+            self.tray.set_icon("sparkle-on-symbolic")
+        else:
+            self.tray.set_icon("sparkle-off-symbolic")
         atexit.register(engine.off)
         for s in (signal.SIGINT, signal.SIGTERM):
             GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, s, lambda: Gtk.main_quit() or False)
@@ -34,7 +43,27 @@ class SparkleApp:
     def _frames_for(self, name):
         if name == "custom" and self.cfg.get("custom"):
             return curve.from_json(self.cfg["custom"])
-        return curve.normalize(curve.PRESETS.get(name, curve.PRESETS["standard"]))
+        if name not in curve.LEVELS:
+            name = "standard"
+        return curve.normalize(curve.preset_frames(name, self.cfg["bedtime"], self.cfg["wake"]))
+
+    @staticmethod
+    def _once(fn):
+        fn()
+        return False
+
+    def _after_resume(self):
+        # firmware/compositor may reset brightness and gamma a moment after wake: re-apply a few times
+        for delay in (2, 6, 15):
+            GLib.timeout_add_seconds(delay, self._once, self._tick)
+
+    def set_sleep_times(self, bedtime, wake):
+        self.cfg["bedtime"], self.cfg["wake"] = bedtime, wake
+        config.save(self.cfg)
+        if self.cfg["preset"] != "custom":          # custom curves are left exactly as the user drew them
+            self.engine.frames = self._frames_for(self.cfg["preset"])
+            self.engine.tick()
+        self._changed()
 
     def _menu(self):
         items = [("Open panel…", self.toggle_panel), ("Settings & schedule editor…", self.open_settings), (None, None)]
@@ -46,7 +75,10 @@ class SparkleApp:
         return items + [(None, None), ("Quit Sparkle", Gtk.main_quit)]
 
     def _tick(self):
-        self.engine.tick()
+        try:
+            self.engine.tick()
+        except Exception as e:                 # never let a D-Bus hiccup kill the periodic re-apply
+            print("sparkle: tick failed:", e)
         if self.panel and self.panel.get_visible():
             self.panel.refresh()
         if self.settings and self.settings.get_visible():
@@ -64,7 +96,7 @@ class SparkleApp:
             self.panel.present()
 
     def _changed(self):
-        self.tray.set_icon("weather-clear-night-symbolic" if self.engine.mode != "off" else "weather-clear-symbolic")
+        self.tray.set_icon("sparkle-on-symbolic" if self.engine.mode != "off" else "sparkle-off-symbolic")
         self.tray.refresh_menu()
         if self.panel:
             self.panel.refresh()
