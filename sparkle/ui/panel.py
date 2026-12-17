@@ -6,7 +6,7 @@ from ..core import curve  # noqa: E402
 
 
 class Panel(Gtk.Window):
-    """Small f.lux-style control panel. Hides on focus loss."""
+    """Small f.lux-style control panel. Close with the window button, Escape, or the tray menu."""
 
     def __init__(self, app):
         super().__init__(title="Sparkle")
@@ -53,7 +53,8 @@ class Panel(Gtk.Window):
         box.pack_start(self.breaks, False, False, 0)
 
         self.connect("delete-event", lambda *_: self.hide() or True)
-        self.connect("notify::is-active", lambda w, _: None if w.is_active() else GLib.timeout_add(150, self._maybe_hide))
+        # No hide-on-focus-loss: opening the schedule dropdown steals focus and closed the window.
+        self.connect("key-press-event", lambda w, e: w.hide() if e.keyval == 65307 else None)  # Escape
         self.refresh()
 
     def _slider(self, box, label, lo, hi, step):
@@ -62,11 +63,6 @@ class Panel(Gtk.Window):
         s.set_value_pos(Gtk.PositionType.RIGHT)
         box.pack_start(s, False, False, 0)
         return s
-
-    def _maybe_hide(self):
-        if not self.is_active() and self.get_visible():
-            self.hide()
-        return False
 
     def _on_switch(self, sw, _):
         if not self._updating:

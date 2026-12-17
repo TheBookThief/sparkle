@@ -18,3 +18,4 @@
 | 2026-12-17 | Panel is a small GTK window that hides on focus loss | Wayland doesn't let apps position windows, so it can't anchor under the icon (GNOME places it itself). Revisit if annoying |
 | 2026-12-17 | Live test passed: engine dimmed/warmed the real panel, Off restored backlight, gamma and Night Light exactly; SIGTERM restores via atexit | See `spikes/live_test.py` |
 | 2026-12-17 | Tray item now exports a real `com.canonical.dbusmenu` at `/MenuBar` and registers with the path form | **Root cause of "no icon":** ubuntu-appindicators treats `Menu=/NO_DBUSMENU` as not ready and never shows the item (`appIndicator.js` `menuPath`). Left click opens the menu (Open panel, Resume, Reset, Off, Quit) |
+| 2026-12-17 | Panel no longer hides on focus loss (closes with X/Escape/tray menu) | Opening the schedule dropdown stole focus and closed the window (Gdk "unmap the parent of a popup") |
