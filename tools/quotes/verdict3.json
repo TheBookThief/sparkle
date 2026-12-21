@@ -1,0 +1,23 @@
+[
+{"i":0,"verdict":"confirmed"},
+{"i":1,"verdict":"corrected","text":"It shows that the imagination of nature is far, far greater than the imagination of man.","source":"The Value of Science (1955 address), Engineering and Science, Caltech","year":1955},
+{"i":2,"verdict":"confirmed","source":"What Is Science? (1966 NSTA address; The Physics Teacher, 1969)"},
+{"i":3,"verdict":"confirmed"},
+{"i":4,"verdict":"reject"},
+{"i":5,"verdict":"reject"},
+{"i":6,"verdict":"corrected","text":"Give me the place to stand, and I shall move the earth.","source":"Reported by Pappus, Synagoge VIII (c. 340 CE)"},
+{"i":7,"verdict":"corrected","text":"Mathematics is the queen of the sciences and number theory is the queen of mathematics.","source":"Reported by Sartorius von Waltershausen, Gauss zum Gedaechtniss","year":1856},
+{"i":8,"verdict":"confirmed","source":"Doubts Concerning Ptolemy, trans. A. I. Sabra, quoted in Harvard Magazine (2003)"},
+{"i":9,"verdict":"reject"},
+{"i":10,"verdict":"confirmed","source":"Apollo 11 lunar surface, NASA transcript"},
+{"i":11,"verdict":"corrected","text":"The fundamental cause of the trouble is that in the modern world the stupid are cocksure while the intelligent are full of doubt.","source":"The Triumph of Stupidity (1933 essay), Mortals and Others","year":1933},
+{"i":12,"verdict":"confirmed","source":"Science and Hypothesis, Preface (Halsted trans., 1905)"},
+{"i":13,"verdict":"reject"},
+{"i":14,"verdict":"reject"},
+{"i":15,"verdict":"confirmed","source":"Said at a 1971 Xerox PARC meeting (Kay's own recollection; Quote Investigator)"},
+{"i":16,"verdict":"reject"},
+{"i":17,"verdict":"corrected","source":"Lecture to the Austrian UNESCO Commission, 1953; trans. Ruth Sime, Lise Meitner: A Life in Physics (1996)","year":1953},
+{"i":18,"verdict":"confirmed","source":"G. S. Viereck, 'What Life Means to Einstein', Saturday Evening Post, 26 Oct 1929"},
+{"i":19,"verdict":"corrected","text":"If it disagrees with experiment, it's wrong.","source":"The Character of Physical Law, ch. 7 (Messenger Lectures, Cornell, 1964)","year":1964},
+{"i":20,"verdict":"reject"}
+]

@@ -29,6 +29,9 @@ Brown et al. 2022, PLoS Biology 20(3):e3001571 (expert consensus, healthy adults
 - 2023 display study (PubMed 36854795): melatonin suppression/sleep latency is dose-dependent on melanopic irradiance with luminance and colour held constant.
 Caveats: absolute lux depends on the user's display brightness and room; the numbers above are a defensible default direction, not a measurement of this laptop. The recommendations target sleep/circadian outcomes, not eye strain.
 
+## Notification variation (added 2026-12-21)
+Habituation to repeated warnings and the benefit of "polymorphic" (varying) warnings: Vance et al., CHI 2017 (fMRI, five-day workweek) and MISQ 2018 (three-week field study): https://aisel.aisnet.org/misq/vol42/iss2/3 . Security-warning context only; transfer to eye-break reminders is plausible but untested.
+
 ## Sources
 - Brown et al. 2022: https://pmc.ncbi.nlm.nih.gov/articles/PMC8929548 (doi 10.1371/journal.pbio.3001571)
 - Cochrane review CD013244, blue-light filtering lenses: https://www.cochrane.org/CD013244/ ; summary https://www.unimelb.edu.au/newsroom/news/2023/august/blue-light-blocking-lenses-marketing-claims-unsupported-by-clinical-evidence,-review-finds

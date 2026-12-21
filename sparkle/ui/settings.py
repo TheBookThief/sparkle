@@ -72,6 +72,15 @@ class SettingsWindow(Gtk.Window):
             br.pack_start(x, False, False, 0)
         box.pack_start(br, False, False, 0)
 
+        self.rand = Gtk.CheckButton(label="Random quote and image in each reminder (a changing notification is harder to tune out)")
+        self.rand.connect("toggled", lambda c: self._updating or app.set_option("random_notifications", c.get_active()))
+        self.instr = Gtk.CheckButton(label="Also add a short \"look far away and blink\" line")
+        self.instr.connect("toggled", lambda c: self._updating or app.set_option("show_instruction", c.get_active()))
+        test = Gtk.Button(label="Send test notification", halign=Gtk.Align.START)
+        test.connect("clicked", lambda *_: app.test_notification())
+        for x in (self.rand, self.instr, test):
+            box.pack_start(x, False, False, 0)
+
         self.connect("delete-event", lambda *_: self.hide() or True)
         self.connect("key-press-event", lambda w, e: w.hide() if e.keyval == 65307 else None)
         self.refresh()
@@ -109,5 +118,8 @@ class SettingsWindow(Gtk.Window):
             self.editor.set_frames(self.app.engine.frames)
         self.breaks.set_active(self.app.cfg["breaks"])
         self.minutes.set_value(self.app.cfg["break_minutes"])
+        self.rand.set_active(self.app.cfg["random_notifications"])
+        self.instr.set_active(self.app.cfg["show_instruction"])
+        self.instr.set_sensitive(self.app.cfg["random_notifications"])
         self.editor.queue_draw()
         self._updating = False

@@ -1,0 +1,142 @@
+[
+{
+"i": 0,
+"verdict": "corrected",
+"text": "Consider again that dot. That's here. That's home. That's us.",
+"source": "Pale Blue Dot, p. 8"
+},
+{
+"i": 1,
+"verdict": "confirmed",
+"source": "Cosmos (book), p. 218"
+},
+{
+"i": 2,
+"verdict": "confirmed"
+},
+{
+"i": 3,
+"verdict": "confirmed"
+},
+{
+"i": 4,
+"verdict": "corrected",
+"text": "One may say 'the eternal mystery of the world is its comprehensibility.'",
+"source": "Physics and Reality, Journal of the Franklin Institute, March 1936",
+"year": 1936
+},
+{
+"i": 5,
+"verdict": "corrected",
+"text": "I have no special talents. I am only passionately curious.",
+"source": "Letter to Carl Seelig, 11 March 1952 (translated from German)",
+"year": 1952
+},
+{
+"i": 6,
+"verdict": "confirmed"
+},
+{
+"i": 7,
+"verdict": "confirmed"
+},
+{
+"i": 8,
+"verdict": "confirmed",
+"source": "Pierre Curie, autobiographical notes (1923)"
+},
+{
+"i": 9,
+"verdict": "reject"
+},
+{
+"i": 10,
+"verdict": "reject"
+},
+{
+"i": 11,
+"verdict": "reject"
+},
+{
+"i": 12,
+"verdict": "corrected",
+"text": "Nature to be commanded must be obeyed.",
+"source": "Novum Organum, Book I, Aphorism 3",
+"year": 1620
+},
+{
+"i": 13,
+"verdict": "corrected",
+"text": "Every realm of nature is marvellous.",
+"source": "Parts of Animals I.5, 645a (trans. W. Ogle)"
+},
+{
+"i": 14,
+"verdict": "corrected",
+"text": "Genius is one per cent inspiration, ninety-nine per cent perspiration.",
+"source": "Harper's Monthly, September 1932",
+"year": 1932
+},
+{
+"i": 15,
+"verdict": "corrected",
+"text": "Results! Why, man, I have gotten a lot of results! I know several thousand things that won't work.",
+"source": "Dyer and Martin, Edison: His Life and Inventions, vol. 2 (1910)",
+"year": 1910
+},
+{
+"i": 16,
+"verdict": "corrected",
+"text": "Science cannot solve the ultimate mystery of nature.",
+"source": "Where Is Science Going?, Epilogue",
+"year": 1932
+},
+{
+"i": 17,
+"verdict": "reject"
+},
+{
+"i": 18,
+"verdict": "reject"
+},
+{
+"i": 19,
+"verdict": "corrected",
+"text": "That brain of mine is something more than merely mortal; as time will show.",
+"source": "Letter to Charles Babbage, 5 July 1843",
+"year": 1843
+},
+{
+"i": 20,
+"verdict": "reject"
+},
+{
+"i": 21,
+"verdict": "reject"
+},
+{
+"i": 22,
+"verdict": "reject"
+},
+{
+"i": 23,
+"verdict": "confirmed",
+"source": "Apollo 11 lunar surface transcript, 20 July 1969"
+},
+{
+"i": 24,
+"verdict": "confirmed",
+"source": "Interview with Dragislav Petkovic, Politika, April 1927",
+"year": 1927
+},
+{
+"i": 25,
+"verdict": "confirmed",
+"source": "Letter to J. M. Szabados, 30 November 1965, in Perfectly Reasonable Deviations",
+"year": 1965
+},
+{
+"i": 26,
+"verdict": "reject"
+}
+]

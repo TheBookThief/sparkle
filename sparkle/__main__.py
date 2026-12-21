@@ -16,10 +16,19 @@ def main(argv=None):
     p.add_argument("--reset", action="store_true", help="restore gamma, brightness and Night Light from saved state, then exit")
     p.add_argument("--status", action="store_true")
     p.add_argument("--once", action="store_true", help="apply the schedule once and exit (debug)")
+    p.add_argument("--test-notification", action="store_true", help="send one break notification now")
+    p.add_argument("--art-sheet", metavar="PNG", help="write a contact sheet of all notification images")
     p.add_argument("--install-launcher", action="store_true", help="add Sparkle to the app search/launcher")
     p.add_argument("--install-autostart", action="store_true", help="start Sparkle at login")
     p.add_argument("--uninstall-autostart", action="store_true")
     a = p.parse_args(argv)
+    if a.art_sheet:
+        from .notify_art import contact_sheet
+        print(contact_sheet(a.art_sheet)); return 0
+    if a.test_notification:
+        from . import config
+        from .breaks import send
+        send(config.load()); print("sent"); return 0
     if a.install_launcher:
         from pathlib import Path
         f = Path.home() / ".local/share/applications/sparkle.desktop"

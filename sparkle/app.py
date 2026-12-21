@@ -18,7 +18,7 @@ class SparkleApp:
         engine.frames = self._frames_for(self.cfg["preset"])
         self.panel = self.settings = None
         self.tray = TrayIcon(self._menu, on_activate=self.toggle_panel)
-        self.breaks = BreakReminder(lambda: self.cfg["break_minutes"], lambda: self.cfg["breaks"])
+        self.breaks = BreakReminder(lambda: self.cfg["break_minutes"], lambda: self.cfg["breaks"], lambda: self.cfg)
         if self.cfg["enabled"]:
             engine.start_auto()
             self._after_resume()          # GNOME Night Light fades out for a few seconds after being disabled
@@ -157,6 +157,16 @@ class SparkleApp:
         self.settings.refresh()
         self.settings.show_all()
         self.settings.present()
+
+    def set_option(self, key, value):
+        self.cfg[key] = value
+        config.save(self.cfg)
+        if self.settings:
+            self.settings.refresh()
+
+    def test_notification(self):
+        from .breaks import send
+        send(self.cfg)
 
     def set_break_minutes(self, minutes):
         self.cfg["break_minutes"] = minutes
