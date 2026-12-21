@@ -76,6 +76,13 @@ class SettingsWindow(Gtk.Window):
         self.rand.connect("toggled", lambda c: self._updating or app.set_option("random_notifications", c.get_active()))
         self.instr = Gtk.CheckButton(label="Also add a short \"look far away and blink\" line")
         self.instr.connect("toggled", lambda c: self._updating or app.set_option("show_instruction", c.get_active()))
+        dur = Gtk.Box(spacing=8)
+        dur.pack_start(Gtk.Label(label="Keep reminder on screen for"), False, False, 0)
+        self.secs = Gtk.SpinButton.new_with_range(0, 120, 5)
+        self.secs.connect("value-changed", lambda s: self._updating or app.set_option("notification_seconds", int(s.get_value())))
+        dur.pack_start(self.secs, False, False, 0)
+        dur.pack_start(Gtk.Label(label="seconds (0 = GNOME default, a few seconds)"), False, False, 0)
+        box.pack_start(dur, False, False, 0)
         test = Gtk.Button(label="Send test notification", halign=Gtk.Align.START)
         test.connect("clicked", lambda *_: app.test_notification())
         for x in (self.rand, self.instr, test):
@@ -120,6 +127,7 @@ class SettingsWindow(Gtk.Window):
         self.minutes.set_value(self.app.cfg["break_minutes"])
         self.rand.set_active(self.app.cfg["random_notifications"])
         self.instr.set_active(self.app.cfg["show_instruction"])
+        self.secs.set_value(self.app.cfg["notification_seconds"])
         self.instr.set_sensitive(self.app.cfg["random_notifications"])
         self.editor.queue_draw()
         self._updating = False

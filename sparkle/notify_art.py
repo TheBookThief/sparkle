@@ -180,40 +180,79 @@ def mountain(cr, ink, acc):
 GLYPHS = [atom, helix, planet, moon, eye, bulb, flask, compass, comet, galaxy, sun, leaf, prism, mountain]
 
 
-def _background(cr, rng, size):
+SCHEMES = ("dark", "dark", "bright", "pastel", "neon", "sunset", "mono")
+
+
+def palette(rng):
+    """Random colour scheme -> (bg1, bg2, ink, accent, glow). Mixes dark/bright/pastel/neon/sunset looks,
+    with the glyph ink chosen for contrast (light ink on dark, dark ink on pastel)."""
     h = rng.random()
-    c1, c2 = hsl(h, 0.55, 0.22), hsl(h + rng.choice((0.08, -0.08, 0.15)), 0.7, 0.42)
+    scheme = rng.choice(SCHEMES)
+    harmony = rng.choice((0.5, 1 / 3, -1 / 3, 0.25, 0.08))                 # complementary/triadic/split/analogous
+    if scheme == "dark":
+        bg1 = hsl(h, rng.uniform(0.4, 0.85), rng.uniform(0.12, 0.26))
+        bg2 = hsl(h + rng.choice((0.08, -0.08, 0.15, -0.15)), rng.uniform(0.5, 0.9), rng.uniform(0.32, 0.5))
+        ink, acc = CREAM, hsl(h + harmony, rng.uniform(0.7, 1.0), rng.uniform(0.62, 0.8))
+    elif scheme == "bright":
+        bg1 = hsl(h, rng.uniform(0.7, 1.0), rng.uniform(0.42, 0.52))
+        bg2 = hsl(h + rng.choice((0.1, -0.1, 0.2)), rng.uniform(0.75, 1.0), rng.uniform(0.55, 0.65))
+        ink, acc = (1.0, 1.0, 1.0), hsl(h + harmony + 0.5, 0.95, 0.88)
+    elif scheme == "pastel":
+        bg1 = hsl(h, rng.uniform(0.5, 0.8), rng.uniform(0.78, 0.88))
+        bg2 = hsl(h + rng.choice((0.08, -0.08, 0.14)), rng.uniform(0.5, 0.8), rng.uniform(0.68, 0.78))
+        ink, acc = hsl(h + 0.5, rng.uniform(0.35, 0.6), 0.2), hsl(h + harmony, 0.8, 0.42)
+    elif scheme == "neon":
+        bg1 = hsl(h, rng.uniform(0.15, 0.4), rng.uniform(0.05, 0.1))
+        bg2 = hsl(h + 0.5, rng.uniform(0.3, 0.6), rng.uniform(0.12, 0.2))
+        ink, acc = hsl(h + 0.5, 1.0, 0.62), hsl(h + 0.5 + harmony, 1.0, 0.6)
+    elif scheme == "sunset":
+        warm = rng.uniform(0.0, 0.12)
+        bg1 = hsl(warm, rng.uniform(0.75, 1.0), rng.uniform(0.42, 0.55))
+        bg2 = hsl(rng.uniform(0.72, 0.9), rng.uniform(0.6, 0.9), rng.uniform(0.22, 0.34))
+        ink, acc = (1.0, 0.96, 0.88), hsl(warm + 0.12, 1.0, 0.75)
+    else:   # mono: near-grey tinted background, one punchy accent
+        bg1 = hsl(h, rng.uniform(0.05, 0.2), rng.uniform(0.08, 0.14))
+        bg2 = hsl(h, rng.uniform(0.1, 0.3), rng.uniform(0.2, 0.3))
+        ink, acc = (0.96, 0.96, 0.96), hsl(h + harmony, 1.0, 0.58)
+    return bg1, bg2, ink, acc, h, scheme
+
+
+def _background(cr, rng, size, bg1, bg2, h, scheme):
     r = size * 0.19
     cr.new_sub_path()
     for cx, cy, a0 in ((size - r, r, -90), (size - r, size - r, 0), (r, size - r, 90), (r, r, 180)):
         cr.arc(cx, cy, r, math.radians(a0), math.radians(a0 + 90))
     cr.close_path(); cr.clip()
-    ang = rng.uniform(0, 2 * math.pi)
-    g = cairo.LinearGradient(size / 2 - math.cos(ang) * size / 2, size / 2 - math.sin(ang) * size / 2,
-                             size / 2 + math.cos(ang) * size / 2, size / 2 + math.sin(ang) * size / 2)
-    g.add_color_stop_rgb(0, *c1); g.add_color_stop_rgb(1, *c2)
+    if rng.random() < 0.3:                                                   # radial instead of linear
+        g = cairo.RadialGradient(size * rng.uniform(0.2, 0.8), size * rng.uniform(0.2, 0.8), 0, size / 2, size / 2, size * 0.8)
+        g.add_color_stop_rgb(0, *bg2); g.add_color_stop_rgb(1, *bg1)
+    else:
+        ang = rng.uniform(0, 2 * math.pi)
+        g = cairo.LinearGradient(size / 2 - math.cos(ang) * size / 2, size / 2 - math.sin(ang) * size / 2,
+                                 size / 2 + math.cos(ang) * size / 2, size / 2 + math.sin(ang) * size / 2)
+        g.add_color_stop_rgb(0, *bg1); g.add_color_stop_rgb(1, *bg2)
     cr.set_source(g); cr.paint()
-    for _ in range(rng.randint(14, 34)):                                   # stars
-        cr.set_source_rgba(1, 1, 1, rng.uniform(0.25, 0.8))
-        cr.arc(rng.uniform(0, size), rng.uniform(0, size), rng.uniform(0.4, 1.3), 0, 7); cr.fill()
+    dots = rng.randint(14, 34) if scheme not in ("pastel",) else rng.randint(6, 16)
+    for _ in range(dots):                                                   # stars / speckles
+        cr.set_source_rgba(*((1, 1, 1) if scheme != "pastel" else (1, 1, 1)), rng.uniform(0.25, 0.8))
+        cr.arc(rng.uniform(0, size), rng.uniform(0, size), rng.uniform(0.4, 1.4), 0, 7); cr.fill()
     glow = cairo.RadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size * 0.55)
-    glow.add_color_stop_rgba(0, *hsl(h + 0.05, 0.8, 0.75, 0.38)); glow.add_color_stop_rgba(1, 0, 0, 0, 0)
+    glow.add_color_stop_rgba(0, *hsl(h + 0.05, 0.8, 0.8 if scheme == "pastel" else 0.72, 0.38)); glow.add_color_stop_rgba(1, 0, 0, 0, 0)
     cr.set_source(glow); cr.paint()
-    return h
 
 
 def render_surface(seed=None, glyph=None, size=SIZE):
     rng = random.Random(seed)
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, size, size)
     cr = cairo.Context(surf)
-    h = _background(cr, rng, size)
-    acc = hsl(h + 0.5 + rng.uniform(-0.06, 0.06), 0.85, 0.72)
+    bg1, bg2, ink, acc, h, scheme = palette(rng)
+    _background(cr, rng, size, bg1, bg2, h, scheme)
     fn = glyph if glyph is not None else rng.choice(GLYPHS)
     cr.translate(size / 2, size / 2)
     s = size * 0.36
     cr.scale(s, s)
     cr.rotate(rng.uniform(-0.12, 0.12) if fn in (atom, helix, compass, eye, sun) else 0)
-    fn(cr, CREAM, acc)
+    fn(cr, ink, acc)
     return surf
 
 

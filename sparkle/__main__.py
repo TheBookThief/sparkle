@@ -28,7 +28,7 @@ def main(argv=None):
     if a.test_notification:
         from . import config
         from .breaks import send
-        send(config.load()); print("sent"); return 0
+        send(config.load(), wait=True); print("sent"); return 0
     if a.install_launcher:
         from pathlib import Path
         f = Path.home() / ".local/share/applications/sparkle.desktop"
