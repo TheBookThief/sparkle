@@ -1,6 +1,6 @@
 """Live engine test: deep-dim warm for 4s, check readback, then Off must restore exactly."""
 import sys, time
-sys.path.insert(0, "/home/aleks/repos/sparkle")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))))
 from sparkle.__main__ import build
 e = build()
 before = (e.backlight.get(), e.nightlight.get_enabled(), e.gamma.get_luts())

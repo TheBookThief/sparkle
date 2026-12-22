@@ -28,10 +28,10 @@ Single Python 3.10 (system) GTK3 app, one process, no root:
 - `sparkle/breaks.py`: optional 20-20-20 notification (+ blink prompt) via libnotify, configurable interval, snooze.
 - `sparkle/ui/tray.py`: AppIndicator3 icon (top-right) with menu: status, Pause for 1h, Off, Open panel; `ui/panel.py`: small popover window (f.lux-style: big on/off, warmth slider, brightness slider, "now: 3400K, 40%" line, preset selector, Reset to defaults, Sleep-in/Wake-up times) and `ui/settings.py`: larger window (curve editor with 24h graph, location, break reminders, startup, per-feature toggles).
 - Config `~/.config/sparkle/config.toml` (tomllib is 3.11+ -> use JSON on 3.10). Autostart via `~/.config/autostart/sparkle.desktop`. Safety: on crash/SIGTERM/atexit restore gamma; a `sparkle --reset` CLI that restores everything independently of the daemon.
-- Layout: `/home/aleks/repos/sparkle/{sparkle/, tests/, docs/, pyproject.toml, README.md}`.
+- Layout: `<repo>/{sparkle/, tests/, docs/, pyproject.toml, README.md}`.
 
 ## Milestones
-0. **Git first:** `git init` in `/home/aleks/repos/sparkle` (currently not a repo), add `.gitignore` (`__pycache__/`, `.venv/`, `*.egg-info/`), and track all changes with git from here on: one commit per milestone/logical step (small, descriptive messages, with the required Co-Authored-By trailer). No remote/push unless asked.
+0. **Git first:** `git init` in `<repo>` (currently not a repo), add `.gitignore` (`__pycache__/`, `.venv/`, `*.egg-info/`), and track all changes with git from here on: one commit per milestone/logical step (small, descriptive messages, with the required Co-Authored-By trailer). No remote/push unless asked.
 0b. **Docs (right after, first commit):** write `docs/research.md` (findings above, with sources), `docs/plan.md` (this plan, without machine-specific noise trimmed), `docs/decisions.md` (decisions: Python+GTK3, top-right AppIndicator, own gamma LUT + overlay/dim, laptop panel only, break reminders in v1, Night Light handled by disabling/restoring).
 1. **Spike:** call Mutter `SetCrtcGamma` + logind `SetBrightness` from Python; confirm it works on this machine, survives lock/suspend, and restores exactly. Decide fallback (fullscreen click-through overlay is not reliable on Wayland/GNOME without an extension -> fallback would be a tiny GNOME extension; only if the spike fails).
 2. Core: curve + backends + engine + CLI (`sparkle --reset/--off/--status`) with tests for curve.
