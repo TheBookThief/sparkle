@@ -34,7 +34,7 @@ Other distros: install the equivalents of PyGObject, GTK 3 and pycairo (Fedora: 
 - **Settings:** a larger window with a 24-hour curve editor (drag points, double-click to add, right-click to delete), your bedtime and wake time, and break reminders.
 - **Schedules:** *Gentle*, *Standard*, *Strong*, or your own *Custom* curve, all anchored on your bedtime (default 23:00) and wake time (07:00).
 - **Off** puts brightness, colour and GNOME's Night Light back exactly as they were; after that your brightness keys work as usual.
-- **Break reminders:** every 20 minutes (changeable), a notification with a random quote (mostly scientists, plus philosophers, leaders and writers) and a random picture, so you notice it. Quotes are hand-checked; see [`docs/notifications.md`](docs/notifications.md). You can switch this off or add your own quotes.
+- **Break reminders:** every 20 minutes (changeable), a notification with a random quote (mostly scientists, plus philosophers, leaders and writers) and a random picture, so you notice it. Quotes were checked against their sources and unverifiable ones dropped; see [`docs/notifications.md`](docs/notifications.md). You can switch this off or add your own quotes.
 
 If something goes wrong with the screen colour or brightness, run `sparkle --reset`.
 
